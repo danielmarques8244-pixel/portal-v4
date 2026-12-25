@@ -1,0 +1,111 @@
+name: Render portal v4 20 pedacos
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/render.yml"
+
+permissions:
+  contents: write
+
+env:
+  BLEND_URL: https://github.com/danielmarques8244-pixel/portal-v4/releases/download/v1/portal-v4.blend
+  TOTAL_FRAMES: "1230"
+
+jobs:
+  render:
+    name: render (${{ matrix.trecho }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        trecho: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar Blender 4.2.9
+        run: |
+          set -e
+          for url in \
+            "https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" \
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" \
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"; do
+            echo "Tentando $url"
+            if curl -fsSL --retry 3 -o blender.tar.xz "$url"; then break; fi
+          done
+          tar -xf blender.tar.xz
+          ./blender-4.2.9-linux-x64/blender --version
+
+      - name: Baixar blend da Release v1
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o portal-v4.blend "$BLEND_URL"
+          ls -lh portal-v4.blend
+
+      - name: Renderizar trecho
+        run: |
+          set -e
+          TOTAL=$TOTAL_FRAMES
+          JOBS=20
+          IDX=${{ matrix.trecho }}
+          PER=$(( (TOTAL + JOBS - 1) / JOBS ))
+          START=$(( IDX * PER + 1 ))
+          END=$(( START + PER - 1 ))
+          if [ $END -gt $TOTAL ]; then END=$TOTAL; fi
+          echo "Trecho $IDX: frames $START-$END de $TOTAL"
+          mkdir -p frames
+          ./blender-4.2.9-linux-x64/blender -b portal-v4.blend --python render_trecho.py -- $START $END
+          echo "Frames prontos: $(ls frames | wc -l)"
+
+      - name: Enviar frames do trecho
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.trecho }}
+          path: frames/*.png
+          retention-days: 7
+
+  montar:
+    name: montar
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar todos os frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+
+      - name: Conferir frames e montar MP4
+        run: |
+          set -e
+          echo "Frames baixados: $(ls frames | wc -l)"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 montar_video.py
+          mv portal-v4-480p-buildkite.mp4 portal-v4-480p.mp4
+          ls -lh portal-v4-480p.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate,codec_type,nb_frames -of default=noprint_wrappers=1 portal-v4-480p.mp4
+
+      - name: Enviar MP4 como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-v4-480p
+          path: portal-v4-480p.mp4
+          retention-days: 30
+
+      - name: Publicar MP4 na Release v2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if gh release view v2 >/dev/null 2>&1; then
+            gh release upload v2 portal-v4-480p.mp4 --clobber
+          else
+            gh release create v2 portal-v4-480p.mp4 --title "Portal v4 480p" --notes "Render GitHub Actions: 1230 frames, 480x854, 24fps, 51,25s."
+          fi
