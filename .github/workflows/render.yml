@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  BLEND_URL: https://github.com/danielmarques8244-pixel/portal-v4/releases/download/v1/portal-v4.blend
+  BLEND_URL: https://github.com/danielmarques8244-pixel/portal-v4/releases/download/v3/portal-v4.blend
   TOTAL_FRAMES: "1230"
 
 jobs:
