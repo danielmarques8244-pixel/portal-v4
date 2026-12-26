@@ -1,10 +1,10 @@
-# Monta o MP4 final do portal v4: 1230 frames + audio de 51,25s.
+# Monta o MP4 final do portal v4: 1032 frames + audio de 43s.
 import os, subprocess, sys
 
 frames = sorted(f for f in os.listdir("frames") if f.endswith(".png"))
 print("frames encontrados:", len(frames))
-if len(frames) != 1230:
-    sys.exit("ERRO: esperados 1230 frames, vieram %d" % len(frames))
+if len(frames) != 1032:
+    sys.exit("ERRO: esperados 1032 frames, vieram %d" % len(frames))
 subprocess.run([
     "ffmpeg", "-y", "-framerate", "24", "-i", "frames/frame_%04d.png",
     "-i", "entrada/audio-final-v4.wav",
