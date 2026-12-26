@@ -11,8 +11,8 @@ permissions:
   contents: write
 
 env:
-  BLEND_URL: https://github.com/danielmarques8244-pixel/portal-v4/releases/download/v3/portal-v4.blend
-  TOTAL_FRAMES: "1230"
+  BLEND_URL: https://github.com/danielmarques8244-pixel/portal-v4/releases/download/v4/portal-v4.blend
+  TOTAL_FRAMES: "1032"
 
 jobs:
   render:
@@ -107,5 +107,5 @@ jobs:
           if gh release view v2 >/dev/null 2>&1; then
             gh release upload v2 portal-v4-480p.mp4 --clobber
           else
-            gh release create v2 portal-v4-480p.mp4 --title "Portal v4 480p" --notes "Render GitHub Actions: 1230 frames, 480x854, 24fps, 51,25s."
+            gh release create v2 portal-v4-480p.mp4 --title "Portal v4 480p" --notes "Render GitHub Actions: 1032 frames, 480x854, 24fps, 43s."
           fi
