@@ -1,0 +1,58 @@
+name: render-atomos-v19
+on:
+  push:
+    branches: [atomos-v19-render]
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender xz-utils > /dev/null
+          blender --version | head -1
+      - name: Descompactar blend
+        run: |
+          cat part-* | base64 -d > atomos-v19.blend.xz
+          xz -d atomos-v19.blend.xz
+          ls -la atomos-v19.blend
+      - name: Renderizar chunk
+        run: |
+          START=$(( ${{ matrix.chunk }} * 47 + 1 ))
+          END=$(( START + 46 ))
+          if [ $END -gt 932 ]; then END=932; fi
+          echo "frames $START-$END"
+          blender -b atomos-v19.blend --python render_chunk.py -- $START $END 2>&1 | grep -E "FRAME_OK|CHUNK_FIM|Error" | tail -60
+          ls frames/*.png | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: frames/*.png
+          retention-days: 7
+  juntar:
+    needs: render
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: todos
+      - name: Juntar e publicar frames
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p frames
+          find todos -name "*.png" -exec cp {} frames/ \;
+          ls frames/*.png | wc -l
+          tar -cJf atomos-v19-frames.tar.xz frames
+          ls -lh atomos-v19-frames.tar.xz
+          gh release delete atomos-v19-frames --repo ${{ github.repository }} --yes --cleanup-tag || true
+          gh release create atomos-v19-frames atomos-v19-frames.tar.xz --repo ${{ github.repository }} --title "Atomos v19 frames" --notes "932 frames 480x854 renderizados no GitHub Actions"
