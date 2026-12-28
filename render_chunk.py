@@ -1,10 +1,12 @@
 import bpy, os, sys, time
-# v26: render final completo (905 frames) em chunks paralelos no Actions
+# v31: render final completo (905 frames) em chunks paralelos no Actions
+# 96 amostras (moderadas, ordem Daniel 28/12: granulado PS1 pode ficar de
+# proposito; prioridade e animacao consistente, render mais rapido)
 args = sys.argv[sys.argv.index('--')+1:]
 start, end = int(args[0]), int(args[1])
 sc = bpy.context.scene
-sc.cycles.samples = 144; sc.cycles.use_adaptive_sampling = True
-sc.cycles.adaptive_threshold = 0.004; sc.cycles.adaptive_min_samples = 56
+sc.cycles.samples = 96; sc.cycles.use_adaptive_sampling = True
+sc.cycles.adaptive_threshold = 0.006; sc.cycles.adaptive_min_samples = 40
 sc.cycles.sample_clamp_indirect = 0.8; sc.cycles.sample_clamp_direct = 2.0
 sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 1
 sc.cycles.transparent_max_bounces = 8; sc.cycles.use_denoising = False
