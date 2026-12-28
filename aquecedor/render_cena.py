@@ -16,7 +16,7 @@ def relink(datablocks, tipo):
     faltando = []
     for db in datablocks:
         fp = getattr(db, 'filepath', '') or ''
-        if not fp:
+        if not fp or fp == '<builtin>':
             continue
         if getattr(db, 'packed_file', None):
             continue
