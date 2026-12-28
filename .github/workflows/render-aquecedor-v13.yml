@@ -1,0 +1,114 @@
+name: Render aquecedor nuclear v13
+on:
+  workflow_dispatch:
+  push:
+    branches: [aquecedor-v13-render]
+    paths: [".github/workflows/render-aquecedor-v13.yml"]
+permissions:
+  contents: write
+jobs:
+  render:
+    name: render (${{ matrix.cena }}-${{ matrix.chunk }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cena: cena01, blend: cena01-gancho, chunk: 0, start: 1, end: 36}
+          - {cena: cena01, blend: cena01-gancho, chunk: 1, start: 37, end: 72}
+          - {cena: cena02, blend: cena02-caminhao-intro, chunk: 0, start: 1, end: 36}
+          - {cena: cena02, blend: cena02-caminhao-intro, chunk: 1, start: 37, end: 72}
+          - {cena: cena03, blend: cena03-descoberta, chunk: 0, start: 1, end: 36}
+          - {cena: cena03, blend: cena03-descoberta, chunk: 1, start: 37, end: 72}
+          - {cena: cena04, blend: cena04-quente-demais, chunk: 0, start: 1, end: 36}
+          - {cena: cena04, blend: cena04-quente-demais, chunk: 1, start: 37, end: 72}
+          - {cena: cena05, blend: cena05-carregando, chunk: 0, start: 1, end: 36}
+          - {cena: cena05, blend: cena05-carregando, chunk: 1, start: 37, end: 72}
+          - {cena: cena06, blend: cena06-dormindo, chunk: 0, start: 1, end: 36}
+          - {cena: cena06, blend: cena06-dormindo, chunk: 1, start: 37, end: 72}
+          - {cena: cena07, blend: cena07-passando-mal, chunk: 0, start: 1, end: 36}
+          - {cena: cena07, blend: cena07-passando-mal, chunk: 1, start: 37, end: 72}
+          - {cena: cena08, blend: cena08-culparam-bebida, chunk: 0, start: 1, end: 36}
+          - {cena: cena08, blend: cena08-culparam-bebida, chunk: 1, start: 37, end: 72}
+          - {cena: cena09, blend: cena09-costas-queimando, chunk: 0, start: 1, end: 36}
+          - {cena: cena09, blend: cena09-costas-queimando, chunk: 1, start: 37, end: 72}
+          - {cena: cena10, blend: cena10-pergunta, chunk: 0, start: 1, end: 36}
+          - {cena: cena10, blend: cena10-pergunta, chunk: 1, start: 37, end: 72}
+          - {cena: cena11, blend: cena11-fundo-roxo, chunk: 0, start: 1, end: 36}
+          - {cena: cena11, blend: cena11-fundo-roxo, chunk: 1, start: 37, end: 72}
+          - {cena: cena12, blend: cena12-estroncio90, chunk: 0, start: 1, end: 36}
+          - {cena: cena12, blend: cena12-estroncio90, chunk: 1, start: 37, end: 72}
+          - {cena: cena13a, blend: cena13a-retirada-geiger, chunk: 0, start: 1, end: 36}
+          - {cena: cena13a, blend: cena13a-retirada-geiger, chunk: 1, start: 37, end: 72}
+          - {cena: cena13b, blend: cena13b-hospital, chunk: 0, start: 1, end: 36}
+          - {cena: cena13b, blend: cena13b-hospital, chunk: 1, start: 37, end: 72}
+          - {cena: cena14, blend: cena14-loop-final, chunk: 0, start: 1, end: 36}
+          - {cena: cena14, blend: cena14-loop-final, chunk: 1, start: 37, end: 72}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar Blender 4.2.9
+        run: |
+          set -e
+          for url in "https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"; do
+            if curl -fsSL --retry 3 -o blender.tar.xz "$url"; then break; fi
+          done
+          tar -xf blender.tar.xz
+          ./blender-4.2.9-linux-x64/blender --version
+      - name: Baixar projeto v13 em partes
+        run: |
+          set -e
+          i=0
+          for url in "https://muse.ai/files/1409152682290327/1698145755125470/pafhchoymcndcuovixrlnhgp/projeto-v13.zip.part-00" "https://muse.ai/files/1409152682290327/1674904616841803/5gnq4wmwdtxv00xaipn5u630/projeto-v13.zip.part-01" "https://muse.ai/files/1409152682290327/3266269000240392/omn1nhxpn4bhukgnmi3iqyzh/projeto-v13.zip.part-02" "https://muse.ai/files/1409152682290327/1590612766196244/1z338r8c3i1e1ecw0ae7ewea/projeto-v13.zip.part-03" "https://muse.ai/files/1409152682290327/1868705691124930/ov574pfoam7gpy9ztnd3f7nr/projeto-v13.zip.part-04"; do
+            curl -fsSL --retry 3 -o part-$i "$url"; i=$((i+1))
+          done
+          cat part-0 part-1 part-2 part-3 part-4 > projeto.zip
+          ls -lh projeto.zip
+          unzip -q projeto.zip
+          ls -lh mosaico-v13/cenas-blend/${{ matrix.blend }}.blend
+      - name: Renderizar trecho
+        run: |
+          set -e
+          echo "Cena ${{ matrix.cena }} frames ${{ matrix.start }}-${{ matrix.end }} de 72 (total 1080)"
+          ./blender-4.2.9-linux-x64/blender -b mosaico-v13/cenas-blend/${{ matrix.blend }}.blend --python aquecedor/render_cena.py -- ${{ matrix.start }} ${{ matrix.end }} ${{ matrix.cena }}
+          echo "Frames prontos: $(ls frames | wc -l) de 36"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.cena }}-${{ matrix.chunk }}
+          path: frames/*.png
+          retention-days: 7
+  montar:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Montar MP4 com narracao
+        run: |
+          set -e
+          echo "Frames baixados: $(ls frames | wc -l) de 1080"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q edge-tts
+          python3 aquecedor/montar.py
+          ls -lh aquecedor-nuclear-v13-480p.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate,codec_type,nb_frames -of default=noprint_wrappers=1 aquecedor-nuclear-v13-480p.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquecedor-nuclear-v13-480p
+          path: aquecedor-nuclear-v13-480p.mp4
+          retention-days: 30
+      - name: Publicar MP4 na Release aquecedor-v13
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if gh release view aquecedor-v13 >/dev/null 2>&1; then
+            gh release upload aquecedor-v13 aquecedor-nuclear-v13-480p.mp4 --clobber
+          else
+            gh release create aquecedor-v13 aquecedor-nuclear-v13-480p.mp4 --title "Aquecedor nuclear v13 480p" --notes "Render GitHub Actions: 15 cenas, 1080 frames, 480x854, 24fps, narracao do roteiro aprovado."
+          fi
