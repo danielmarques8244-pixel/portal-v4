@@ -1,0 +1,174 @@
+name: Render aquecedor nuclear v14
+on:
+  workflow_dispatch:
+  push:
+    branches: [aquecedor-v14-render]
+    paths: [".github/workflows/render-aquecedor-v14.yml"]
+permissions:
+  contents: write
+jobs:
+  teste:
+    name: teste-rosa (${{ matrix.cena }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cena: cena01, blend: cena01-gancho}
+          - {cena: cena02, blend: cena02-caminhao-intro}
+          - {cena: cena03, blend: cena03-descoberta}
+          - {cena: cena04, blend: cena04-quente-demais}
+          - {cena: cena05, blend: cena05-carregando}
+          - {cena: cena06, blend: cena06-dormindo}
+          - {cena: cena07, blend: cena07-passando-mal}
+          - {cena: cena08, blend: cena08-culparam-bebida}
+          - {cena: cena09, blend: cena09-costas-queimando}
+          - {cena: cena10, blend: cena10-pergunta}
+          - {cena: cena11, blend: cena11-fundo-roxo}
+          - {cena: cena12, blend: cena12-estroncio90}
+          - {cena: cena13a, blend: cena13a-retirada-geiger}
+          - {cena: cena13b, blend: cena13b-hospital}
+          - {cena: cena14, blend: cena14-loop-final}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar Blender 4.2.9
+        run: |
+          set -e
+          for url in "https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"; do
+            if curl -fsSL --retry 3 -o blender.tar.xz "$url"; then break; fi
+          done
+          tar -xf blender.tar.xz
+          ./blender-4.2.9-linux-x64/blender --version
+      - name: Baixar projeto v14 com texturas em partes
+        run: |
+          set -e
+          i=0
+          for url in "https://muse.ai/files/1409152682290327/1536419288380627/jwk4yb1po85abh4hirio2qxh/projeto-v14.zip.part-00" "https://muse.ai/files/1409152682290327/1511088557659803/uwbgoc873kt6izst06ow8qmm/projeto-v14.zip.part-01" "https://muse.ai/files/1409152682290327/1196672272886429/gplqn8il4zplkrsqnhliqe6k/projeto-v14.zip.part-02" "https://muse.ai/files/1409152682290327/2065834134110075/am9wm95dwvrxfhon1op4cp0k/projeto-v14.zip.part-03" "https://muse.ai/files/1409152682290327/1525922396148611/fheax528iykzwlwj32l5yjbr/projeto-v14.zip.part-04" "https://muse.ai/files/1409152682290327/1161963313508259/mrw415n7iduh7l4bwrmzsza0/projeto-v14.zip.part-05" "https://muse.ai/files/1409152682290327/4319417145024259/t6q112tglwy0gp4nto5qaidm/projeto-v14.zip.part-06"; do
+            curl -fsSL --retry 3 -o part-$i "$url"; i=$((i+1))
+          done
+          cat part-0 part-1 part-2 part-3 part-4 part-5 part-6 > projeto.zip
+          ls -lh projeto.zip
+          unzip -q projeto.zip
+          ls -lh ${{ matrix.blend }}.blend
+          find assets-aprovados mosaico-v4 fontes -type f | sort
+
+      - name: Renderizar frame de teste e conferir 0 rosa-erro
+        run: |
+          set -e
+          ./blender-4.2.9-linux-x64/blender -b ${{ matrix.blend }}.blend --python aquecedor/render_cena.py -- 36 36 ${{ matrix.cena }}
+          pip install -q pillow
+          python3 aquecedor/check_rosa.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teste-${{ matrix.cena }}
+          path: frames/*.png
+          retention-days: 7
+  render:
+    needs: teste
+    name: render (${{ matrix.cena }}-${{ matrix.chunk }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cena: cena01, blend: cena01-gancho, chunk: 0, start: 1, end: 36}
+          - {cena: cena01, blend: cena01-gancho, chunk: 1, start: 37, end: 72}
+          - {cena: cena02, blend: cena02-caminhao-intro, chunk: 0, start: 1, end: 36}
+          - {cena: cena02, blend: cena02-caminhao-intro, chunk: 1, start: 37, end: 72}
+          - {cena: cena03, blend: cena03-descoberta, chunk: 0, start: 1, end: 36}
+          - {cena: cena03, blend: cena03-descoberta, chunk: 1, start: 37, end: 72}
+          - {cena: cena04, blend: cena04-quente-demais, chunk: 0, start: 1, end: 36}
+          - {cena: cena04, blend: cena04-quente-demais, chunk: 1, start: 37, end: 72}
+          - {cena: cena05, blend: cena05-carregando, chunk: 0, start: 1, end: 36}
+          - {cena: cena05, blend: cena05-carregando, chunk: 1, start: 37, end: 72}
+          - {cena: cena06, blend: cena06-dormindo, chunk: 0, start: 1, end: 36}
+          - {cena: cena06, blend: cena06-dormindo, chunk: 1, start: 37, end: 72}
+          - {cena: cena07, blend: cena07-passando-mal, chunk: 0, start: 1, end: 36}
+          - {cena: cena07, blend: cena07-passando-mal, chunk: 1, start: 37, end: 72}
+          - {cena: cena08, blend: cena08-culparam-bebida, chunk: 0, start: 1, end: 36}
+          - {cena: cena08, blend: cena08-culparam-bebida, chunk: 1, start: 37, end: 72}
+          - {cena: cena09, blend: cena09-costas-queimando, chunk: 0, start: 1, end: 36}
+          - {cena: cena09, blend: cena09-costas-queimando, chunk: 1, start: 37, end: 72}
+          - {cena: cena10, blend: cena10-pergunta, chunk: 0, start: 1, end: 36}
+          - {cena: cena10, blend: cena10-pergunta, chunk: 1, start: 37, end: 72}
+          - {cena: cena11, blend: cena11-fundo-roxo, chunk: 0, start: 1, end: 36}
+          - {cena: cena11, blend: cena11-fundo-roxo, chunk: 1, start: 37, end: 72}
+          - {cena: cena12, blend: cena12-estroncio90, chunk: 0, start: 1, end: 36}
+          - {cena: cena12, blend: cena12-estroncio90, chunk: 1, start: 37, end: 72}
+          - {cena: cena13a, blend: cena13a-retirada-geiger, chunk: 0, start: 1, end: 36}
+          - {cena: cena13a, blend: cena13a-retirada-geiger, chunk: 1, start: 37, end: 72}
+          - {cena: cena13b, blend: cena13b-hospital, chunk: 0, start: 1, end: 36}
+          - {cena: cena13b, blend: cena13b-hospital, chunk: 1, start: 37, end: 72}
+          - {cena: cena14, blend: cena14-loop-final, chunk: 0, start: 1, end: 36}
+          - {cena: cena14, blend: cena14-loop-final, chunk: 1, start: 37, end: 72}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar Blender 4.2.9
+        run: |
+          set -e
+          for url in "https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"; do
+            if curl -fsSL --retry 3 -o blender.tar.xz "$url"; then break; fi
+          done
+          tar -xf blender.tar.xz
+          ./blender-4.2.9-linux-x64/blender --version
+      - name: Baixar projeto v14 com texturas em partes
+        run: |
+          set -e
+          i=0
+          for url in "https://muse.ai/files/1409152682290327/1536419288380627/jwk4yb1po85abh4hirio2qxh/projeto-v14.zip.part-00" "https://muse.ai/files/1409152682290327/1511088557659803/uwbgoc873kt6izst06ow8qmm/projeto-v14.zip.part-01" "https://muse.ai/files/1409152682290327/1196672272886429/gplqn8il4zplkrsqnhliqe6k/projeto-v14.zip.part-02" "https://muse.ai/files/1409152682290327/2065834134110075/am9wm95dwvrxfhon1op4cp0k/projeto-v14.zip.part-03" "https://muse.ai/files/1409152682290327/1525922396148611/fheax528iykzwlwj32l5yjbr/projeto-v14.zip.part-04" "https://muse.ai/files/1409152682290327/1161963313508259/mrw415n7iduh7l4bwrmzsza0/projeto-v14.zip.part-05" "https://muse.ai/files/1409152682290327/4319417145024259/t6q112tglwy0gp4nto5qaidm/projeto-v14.zip.part-06"; do
+            curl -fsSL --retry 3 -o part-$i "$url"; i=$((i+1))
+          done
+          cat part-0 part-1 part-2 part-3 part-4 part-5 part-6 > projeto.zip
+          ls -lh projeto.zip
+          unzip -q projeto.zip
+          ls -lh ${{ matrix.blend }}.blend
+          find assets-aprovados mosaico-v4 fontes -type f | sort
+
+      - name: Renderizar trecho
+        run: |
+          set -e
+          echo "Cena ${{ matrix.cena }} frames ${{ matrix.start }}-${{ matrix.end }} de 72 (total 1080)"
+          ./blender-4.2.9-linux-x64/blender -b ${{ matrix.blend }}.blend --python aquecedor/render_cena.py -- ${{ matrix.start }} ${{ matrix.end }} ${{ matrix.cena }}
+          echo "Frames prontos: $(ls frames | wc -l) de 36"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.cena }}-${{ matrix.chunk }}
+          path: frames/*.png
+          retention-days: 7
+  montar:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Montar MP4 com narracao
+        run: |
+          set -ex
+          echo "Frames baixados: $(ls frames | wc -l) de 1080"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q --retries 5 edge-tts
+          python3 aquecedor/montar.py
+          ls -lh aquecedor-nuclear-v14-480p.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate,codec_type,nb_frames -of default=noprint_wrappers=1 aquecedor-nuclear-v14-480p.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquecedor-nuclear-v14-480p
+          path: aquecedor-nuclear-v14-480p.mp4
+          retention-days: 30
+      - name: Publicar MP4 na Release aquecedor-v14
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -ex
+          if gh release view aquecedor-v14 >/dev/null 2>&1; then
+            gh release upload aquecedor-v14 aquecedor-nuclear-v14-480p.mp4 --clobber
+          else
+            gh release create aquecedor-v14 aquecedor-nuclear-v14-480p.mp4 --title "Aquecedor nuclear v14 480p" --notes "Render GitHub Actions: 15 cenas, 1080 frames, 480x854, 24fps, texturas relinkadas, narracao do roteiro aprovado."
+          fi
