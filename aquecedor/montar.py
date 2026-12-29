@@ -55,10 +55,12 @@ for rate in (25, 40, 55, 70, 85, 100):
     if total <= 46.0:
         break
 
+FPS_ORIG = {'cena04':30,'cena05':30,'cena10':30}  # demais 24, conferido pelo Tot
 for nome, _ in cenas:
     d = durs[nome]
     alvo = alvo_de(d)
-    fator = alvo / 3.0
+    base = 72.0 / FPS_ORIG.get(nome, 24)
+    fator = alvo / base
     print(nome, 'fala', round(d, 2), 'alvo', round(alvo, 2), 'fator', round(fator, 3), flush=True)
     frames = sorted(glob.glob(f'frames/{nome}_*.png'))
     with open(f'segmentos/{nome}.txt', 'w') as f:
@@ -75,5 +77,5 @@ with open('segmentos/lista.txt', 'w') as f:
     for nome, _ in cenas:
         f.write(f"file '{nome}.mp4'\n")
 run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', 'segmentos/lista.txt',
-     '-c', 'copy', 'aquecedor-nuclear-v14-480p.mp4'])
-print('DURACAO', dur('aquecedor-nuclear-v14-480p.mp4'), flush=True)
+     '-c', 'copy', 'aquecedor-nuclear-v37-480p.mp4'])
+print('DURACAO', dur('aquecedor-nuclear-v37-480p.mp4'), flush=True)
