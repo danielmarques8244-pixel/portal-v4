@@ -1,0 +1,166 @@
+name: Render aquecedor nuclear v45
+on:
+  workflow_dispatch:
+    inputs:
+      so_teste:
+        description: "true = so teste rosa (14 cenas); false = render completo 1008 frames"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  teste:
+    name: teste-rosa (${{ matrix.cena }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cena: cena01, blend: cena01-gancho, sha256: 6fcedb495267172d3fa7e46ab06503e2a0b676d9364edde39ffd250c385489d7, url: "https://muse.ai/files/1409152682290327/2290448608484067/ut9s35r7n29jvwhi6omm573v/cena01-gancho.part-00 https://muse.ai/files/1409152682290327/1764309845129057/7w5qmwvrvu342s8sx97vfqf0/cena01-gancho.part-01 https://muse.ai/files/1409152682290327/1456745109811012/tj4l9bl0q1byrc88hypg57t6/cena01-gancho.part-02"}
+          - {cena: cena02, blend: cena02-caminhao-intro, sha256: e0ce4b8254f1525a1510f8dde4c555fe8f762ebd8fdf3b5a91891916bc74b4dc, url: "https://muse.ai/files/1409152682290327/1373223428202613/gc9zl1ejjck7qjnss14qcpjh/cena02-caminhao-intro.part-00 https://muse.ai/files/1409152682290327/1243864968301786/n7nk52quh5fj4j8bklm9dimk/cena02-caminhao-intro.part-01 https://muse.ai/files/1409152682290327/1899511644563862/ntabp5d3x7pdvowsvgll0lx7/cena02-caminhao-intro.part-02"}
+          - {cena: cena03, blend: cena03-descoberta, sha256: 449c684d2f2b6be1c113373912260db1480ce8a9461db2584e36880d12ad310b, url: "https://muse.ai/files/1409152682290327/1205106695246873/55nlphvx74r6n7blgbtzismp/cena03-descoberta.part-00 https://muse.ai/files/1409152682290327/1197001846123465/k9ittmyo1lmlqfmk658vdtax/cena03-descoberta.part-01"}
+          - {cena: cena04, blend: cena04-quente-demais, sha256: f99dc11eb8fe508eed84a48690428571ce575f279667a2f0a908bfda6e31ed87, url: "https://muse.ai/files/1409152682290327/1536974548348569/wudth8nun8e9mex8h99os8gq/cena04-quente-demais.part-00 https://muse.ai/files/1409152682290327/1505267411718598/srjeykghnx6rrolygqb26nro/cena04-quente-demais.part-01"}
+          - {cena: cena05, blend: cena05-carregando, sha256: 2880e4833e25a150467ddd5036ef1d10f68f0d3c3586281b595953116e23ac48, url: "https://muse.ai/files/1409152682290327/2149617752584040/iln322mag1pvjpcadgrfytgf/cena05-carregando.part-00 https://muse.ai/files/1409152682290327/1488418960081483/pcb68mqyf74qrw11wxq08k55/cena05-carregando.part-01 https://muse.ai/files/1409152682290327/1187426027588399/t0m7xuoywsel13ufl4nnapg1/cena05-carregando.part-02"}
+          - {cena: cena06, blend: cena06-dormindo, sha256: 89deda244db245cfd6b3d4c50222458d97aed3a1f2fb8c546314de65366436b1, url: "https://muse.ai/files/1409152682290327/2406342956780565/1z1h0zytlzo4a6f76ffm4dh6/cena06-dormindo.part-00 https://muse.ai/files/1409152682290327/1168445995784666/70hwsdmy58mvtgehcx9d9wdw/cena06-dormindo.part-01 https://muse.ai/files/1409152682290327/1217932900592336/kmpttyk1oxnp8np8pxritklg/cena06-dormindo.part-02"}
+          - {cena: cena07, blend: cena07-passando-mal, sha256: 691c3f788374b4b87f78a88b4c05246135a21701e9e8d9c1018f14e1e85fc752, url: "https://muse.ai/files/1409152682290327/2277554633182930/4dsd8re8a2ryayhcpj4mj7ez/cena07-passando-mal.part-00 https://muse.ai/files/1409152682290327/1183596390721158/ubi9dg6c68yansj3zcc4dw9f/cena07-passando-mal.part-01"}
+          - {cena: cena08, blend: cena08-culparam-bebida, sha256: 1f53393c39e210655dcb3e3a430cd35afde201bab087bb2eab392ea8deaa90a5, url: "https://muse.ai/files/1409152682290327/2204635416811917/zual3s3wh30g0mcc10kh4n58/cena08-culparam-bebida.part-00 https://muse.ai/files/1409152682290327/996353623338910/hycegyjiqu7xhkzye6aah5vq/cena08-culparam-bebida.part-01 https://muse.ai/files/1409152682290327/3752092691633492/b7gr2rutuknbhe3j55fu3z05/cena08-culparam-bebida.part-02"}
+          - {cena: cena09, blend: cena09-costas-queimando, sha256: 110a0691051899926ff8c210d78153598935217d0e406f1d31ac0f8fdf6f38a8, url: "https://muse.ai/files/1409152682290327/30121197614157176/9whihk2jotx7568mej3j33qs/cena09-costas-queimando.part-00"}
+          - {cena: cena10, blend: cena10-pergunta, sha256: a3ea10e4bffd274ee98998ea12094c9c9d6b6e4976ebbe318f562c488106082f, url: "https://muse.ai/files/1409152682290327/1140807895623928/36n1k8m646yxbypspd59dm13/cena10-pergunta.part-00 https://muse.ai/files/1409152682290327/1906499267358082/wjuabanmg0o2gx8v97p9ty3y/cena10-pergunta.part-01"}
+          - {cena: cena11, blend: cena11-fundo-roxo, sha256: 2d3c524d64be54438219bd5ca1131693770553f1a436c7504eeef5d4a7252c2b, url: "https://muse.ai/files/1409152682290327/1484452087188367/mcqhdriurw5toira5tl4lhk9/cena11-fundo-roxo.part-00"}
+          - {cena: cena12, blend: cena12-estroncio90, sha256: 9b51dab78d786ea9c3a59f75f8c399c4713688ad3b7b8631a2127fc574d51869, url: "https://muse.ai/files/1409152682290327/29820441930942981/pno104t833gtpoezbize65qf/cena12-estroncio90.part-00"}
+          - {cena: cena13a, blend: cena13a-retirada-geiger, sha256: 2280a2fb1f4f14c8e1fd9d8d6e6f8f6356121687a117b9e1410b31e5e1380a2d, url: "https://muse.ai/files/1409152682290327/1866757931220868/u7uo29jr7inzcn276h6ufpj9/cena13a-retirada-geiger.part-00 https://muse.ai/files/1409152682290327/1075989305520091/8nhwdhmca6et3ocgoa046xep/cena13a-retirada-geiger.part-01 https://muse.ai/files/1409152682290327/2694254027704681/sv5jgylevfbig1ieigg5rqf7/cena13a-retirada-geiger.part-02"}
+          - {cena: cena13b, blend: cena13b-hospital, sha256: 870a99cbd2a2c1e71dfa37cc06a0da6a836d8285ac7cafca32690d09c10eb345, url: "https://muse.ai/files/1409152682290327/1873718070548480/57iiiwppuaxf36nc08syagbu/cena13b-hospital.part-00"}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar Blender 4.2.9
+        run: |
+          set -e
+          for url in "https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"; do
+            if curl -fsSL --retry 3 -o blender.tar.xz "$url"; then break; fi
+          done
+          tar -xf blender.tar.xz
+          ./blender-4.2.9-linux-x64/blender --version
+      - name: Baixar cena v45 (so esta cena, texturas empacotadas)
+        run: |
+          set -e
+          : > ${{ matrix.blend }}.blend.zst
+          for u in ${{ matrix.url }}; do curl -fsSL --retry 3 "$u" >> ${{ matrix.blend }}.blend.zst; done
+          zstd -dc ${{ matrix.blend }}.blend.zst > ${{ matrix.blend }}.blend
+          echo "${{ matrix.sha256 }}  ${{ matrix.blend }}.blend" | sha256sum -c -
+          ls -lh ${{ matrix.blend }}.blend
+      - name: Renderizar frame de teste e conferir 0 rosa-erro
+        run: |
+          set -e
+          ./blender-4.2.9-linux-x64/blender -b ${{ matrix.blend }}.blend --python aquecedor/render_cena.py -- 36 36 ${{ matrix.cena }}
+          pip install -q pillow
+          python3 aquecedor/check_rosa.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teste-${{ matrix.cena }}
+          path: frames/*.png
+          retention-days: 7
+  render:
+    if: ${{ !inputs.so_teste }}
+    needs: teste
+    name: render (${{ matrix.cena }}-${{ matrix.chunk }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cena: cena01, blend: cena01-gancho, chunk: 0, start: 1, end: 36, sha256: 6fcedb495267172d3fa7e46ab06503e2a0b676d9364edde39ffd250c385489d7, url: "https://muse.ai/files/1409152682290327/2290448608484067/ut9s35r7n29jvwhi6omm573v/cena01-gancho.part-00 https://muse.ai/files/1409152682290327/1764309845129057/7w5qmwvrvu342s8sx97vfqf0/cena01-gancho.part-01 https://muse.ai/files/1409152682290327/1456745109811012/tj4l9bl0q1byrc88hypg57t6/cena01-gancho.part-02"}
+          - {cena: cena01, blend: cena01-gancho, chunk: 1, start: 37, end: 72, sha256: 6fcedb495267172d3fa7e46ab06503e2a0b676d9364edde39ffd250c385489d7, url: "https://muse.ai/files/1409152682290327/2290448608484067/ut9s35r7n29jvwhi6omm573v/cena01-gancho.part-00 https://muse.ai/files/1409152682290327/1764309845129057/7w5qmwvrvu342s8sx97vfqf0/cena01-gancho.part-01 https://muse.ai/files/1409152682290327/1456745109811012/tj4l9bl0q1byrc88hypg57t6/cena01-gancho.part-02"}
+          - {cena: cena02, blend: cena02-caminhao-intro, chunk: 0, start: 1, end: 36, sha256: e0ce4b8254f1525a1510f8dde4c555fe8f762ebd8fdf3b5a91891916bc74b4dc, url: "https://muse.ai/files/1409152682290327/1373223428202613/gc9zl1ejjck7qjnss14qcpjh/cena02-caminhao-intro.part-00 https://muse.ai/files/1409152682290327/1243864968301786/n7nk52quh5fj4j8bklm9dimk/cena02-caminhao-intro.part-01 https://muse.ai/files/1409152682290327/1899511644563862/ntabp5d3x7pdvowsvgll0lx7/cena02-caminhao-intro.part-02"}
+          - {cena: cena02, blend: cena02-caminhao-intro, chunk: 1, start: 37, end: 72, sha256: e0ce4b8254f1525a1510f8dde4c555fe8f762ebd8fdf3b5a91891916bc74b4dc, url: "https://muse.ai/files/1409152682290327/1373223428202613/gc9zl1ejjck7qjnss14qcpjh/cena02-caminhao-intro.part-00 https://muse.ai/files/1409152682290327/1243864968301786/n7nk52quh5fj4j8bklm9dimk/cena02-caminhao-intro.part-01 https://muse.ai/files/1409152682290327/1899511644563862/ntabp5d3x7pdvowsvgll0lx7/cena02-caminhao-intro.part-02"}
+          - {cena: cena03, blend: cena03-descoberta, chunk: 0, start: 1, end: 36, sha256: 449c684d2f2b6be1c113373912260db1480ce8a9461db2584e36880d12ad310b, url: "https://muse.ai/files/1409152682290327/1205106695246873/55nlphvx74r6n7blgbtzismp/cena03-descoberta.part-00 https://muse.ai/files/1409152682290327/1197001846123465/k9ittmyo1lmlqfmk658vdtax/cena03-descoberta.part-01"}
+          - {cena: cena03, blend: cena03-descoberta, chunk: 1, start: 37, end: 72, sha256: 449c684d2f2b6be1c113373912260db1480ce8a9461db2584e36880d12ad310b, url: "https://muse.ai/files/1409152682290327/1205106695246873/55nlphvx74r6n7blgbtzismp/cena03-descoberta.part-00 https://muse.ai/files/1409152682290327/1197001846123465/k9ittmyo1lmlqfmk658vdtax/cena03-descoberta.part-01"}
+          - {cena: cena04, blend: cena04-quente-demais, chunk: 0, start: 1, end: 36, sha256: f99dc11eb8fe508eed84a48690428571ce575f279667a2f0a908bfda6e31ed87, url: "https://muse.ai/files/1409152682290327/1536974548348569/wudth8nun8e9mex8h99os8gq/cena04-quente-demais.part-00 https://muse.ai/files/1409152682290327/1505267411718598/srjeykghnx6rrolygqb26nro/cena04-quente-demais.part-01"}
+          - {cena: cena04, blend: cena04-quente-demais, chunk: 1, start: 37, end: 72, sha256: f99dc11eb8fe508eed84a48690428571ce575f279667a2f0a908bfda6e31ed87, url: "https://muse.ai/files/1409152682290327/1536974548348569/wudth8nun8e9mex8h99os8gq/cena04-quente-demais.part-00 https://muse.ai/files/1409152682290327/1505267411718598/srjeykghnx6rrolygqb26nro/cena04-quente-demais.part-01"}
+          - {cena: cena05, blend: cena05-carregando, chunk: 0, start: 1, end: 36, sha256: 2880e4833e25a150467ddd5036ef1d10f68f0d3c3586281b595953116e23ac48, url: "https://muse.ai/files/1409152682290327/2149617752584040/iln322mag1pvjpcadgrfytgf/cena05-carregando.part-00 https://muse.ai/files/1409152682290327/1488418960081483/pcb68mqyf74qrw11wxq08k55/cena05-carregando.part-01 https://muse.ai/files/1409152682290327/1187426027588399/t0m7xuoywsel13ufl4nnapg1/cena05-carregando.part-02"}
+          - {cena: cena05, blend: cena05-carregando, chunk: 1, start: 37, end: 72, sha256: 2880e4833e25a150467ddd5036ef1d10f68f0d3c3586281b595953116e23ac48, url: "https://muse.ai/files/1409152682290327/2149617752584040/iln322mag1pvjpcadgrfytgf/cena05-carregando.part-00 https://muse.ai/files/1409152682290327/1488418960081483/pcb68mqyf74qrw11wxq08k55/cena05-carregando.part-01 https://muse.ai/files/1409152682290327/1187426027588399/t0m7xuoywsel13ufl4nnapg1/cena05-carregando.part-02"}
+          - {cena: cena06, blend: cena06-dormindo, chunk: 0, start: 1, end: 36, sha256: 89deda244db245cfd6b3d4c50222458d97aed3a1f2fb8c546314de65366436b1, url: "https://muse.ai/files/1409152682290327/2406342956780565/1z1h0zytlzo4a6f76ffm4dh6/cena06-dormindo.part-00 https://muse.ai/files/1409152682290327/1168445995784666/70hwsdmy58mvtgehcx9d9wdw/cena06-dormindo.part-01 https://muse.ai/files/1409152682290327/1217932900592336/kmpttyk1oxnp8np8pxritklg/cena06-dormindo.part-02"}
+          - {cena: cena06, blend: cena06-dormindo, chunk: 1, start: 37, end: 72, sha256: 89deda244db245cfd6b3d4c50222458d97aed3a1f2fb8c546314de65366436b1, url: "https://muse.ai/files/1409152682290327/2406342956780565/1z1h0zytlzo4a6f76ffm4dh6/cena06-dormindo.part-00 https://muse.ai/files/1409152682290327/1168445995784666/70hwsdmy58mvtgehcx9d9wdw/cena06-dormindo.part-01 https://muse.ai/files/1409152682290327/1217932900592336/kmpttyk1oxnp8np8pxritklg/cena06-dormindo.part-02"}
+          - {cena: cena07, blend: cena07-passando-mal, chunk: 0, start: 1, end: 36, sha256: 691c3f788374b4b87f78a88b4c05246135a21701e9e8d9c1018f14e1e85fc752, url: "https://muse.ai/files/1409152682290327/2277554633182930/4dsd8re8a2ryayhcpj4mj7ez/cena07-passando-mal.part-00 https://muse.ai/files/1409152682290327/1183596390721158/ubi9dg6c68yansj3zcc4dw9f/cena07-passando-mal.part-01"}
+          - {cena: cena07, blend: cena07-passando-mal, chunk: 1, start: 37, end: 72, sha256: 691c3f788374b4b87f78a88b4c05246135a21701e9e8d9c1018f14e1e85fc752, url: "https://muse.ai/files/1409152682290327/2277554633182930/4dsd8re8a2ryayhcpj4mj7ez/cena07-passando-mal.part-00 https://muse.ai/files/1409152682290327/1183596390721158/ubi9dg6c68yansj3zcc4dw9f/cena07-passando-mal.part-01"}
+          - {cena: cena08, blend: cena08-culparam-bebida, chunk: 0, start: 1, end: 36, sha256: 1f53393c39e210655dcb3e3a430cd35afde201bab087bb2eab392ea8deaa90a5, url: "https://muse.ai/files/1409152682290327/2204635416811917/zual3s3wh30g0mcc10kh4n58/cena08-culparam-bebida.part-00 https://muse.ai/files/1409152682290327/996353623338910/hycegyjiqu7xhkzye6aah5vq/cena08-culparam-bebida.part-01 https://muse.ai/files/1409152682290327/3752092691633492/b7gr2rutuknbhe3j55fu3z05/cena08-culparam-bebida.part-02"}
+          - {cena: cena08, blend: cena08-culparam-bebida, chunk: 1, start: 37, end: 72, sha256: 1f53393c39e210655dcb3e3a430cd35afde201bab087bb2eab392ea8deaa90a5, url: "https://muse.ai/files/1409152682290327/2204635416811917/zual3s3wh30g0mcc10kh4n58/cena08-culparam-bebida.part-00 https://muse.ai/files/1409152682290327/996353623338910/hycegyjiqu7xhkzye6aah5vq/cena08-culparam-bebida.part-01 https://muse.ai/files/1409152682290327/3752092691633492/b7gr2rutuknbhe3j55fu3z05/cena08-culparam-bebida.part-02"}
+          - {cena: cena09, blend: cena09-costas-queimando, chunk: 0, start: 1, end: 36, sha256: 110a0691051899926ff8c210d78153598935217d0e406f1d31ac0f8fdf6f38a8, url: "https://muse.ai/files/1409152682290327/30121197614157176/9whihk2jotx7568mej3j33qs/cena09-costas-queimando.part-00"}
+          - {cena: cena09, blend: cena09-costas-queimando, chunk: 1, start: 37, end: 72, sha256: 110a0691051899926ff8c210d78153598935217d0e406f1d31ac0f8fdf6f38a8, url: "https://muse.ai/files/1409152682290327/30121197614157176/9whihk2jotx7568mej3j33qs/cena09-costas-queimando.part-00"}
+          - {cena: cena10, blend: cena10-pergunta, chunk: 0, start: 1, end: 36, sha256: a3ea10e4bffd274ee98998ea12094c9c9d6b6e4976ebbe318f562c488106082f, url: "https://muse.ai/files/1409152682290327/1140807895623928/36n1k8m646yxbypspd59dm13/cena10-pergunta.part-00 https://muse.ai/files/1409152682290327/1906499267358082/wjuabanmg0o2gx8v97p9ty3y/cena10-pergunta.part-01"}
+          - {cena: cena10, blend: cena10-pergunta, chunk: 1, start: 37, end: 72, sha256: a3ea10e4bffd274ee98998ea12094c9c9d6b6e4976ebbe318f562c488106082f, url: "https://muse.ai/files/1409152682290327/1140807895623928/36n1k8m646yxbypspd59dm13/cena10-pergunta.part-00 https://muse.ai/files/1409152682290327/1906499267358082/wjuabanmg0o2gx8v97p9ty3y/cena10-pergunta.part-01"}
+          - {cena: cena11, blend: cena11-fundo-roxo, chunk: 0, start: 1, end: 36, sha256: 2d3c524d64be54438219bd5ca1131693770553f1a436c7504eeef5d4a7252c2b, url: "https://muse.ai/files/1409152682290327/1484452087188367/mcqhdriurw5toira5tl4lhk9/cena11-fundo-roxo.part-00"}
+          - {cena: cena11, blend: cena11-fundo-roxo, chunk: 1, start: 37, end: 72, sha256: 2d3c524d64be54438219bd5ca1131693770553f1a436c7504eeef5d4a7252c2b, url: "https://muse.ai/files/1409152682290327/1484452087188367/mcqhdriurw5toira5tl4lhk9/cena11-fundo-roxo.part-00"}
+          - {cena: cena12, blend: cena12-estroncio90, chunk: 0, start: 1, end: 36, sha256: 9b51dab78d786ea9c3a59f75f8c399c4713688ad3b7b8631a2127fc574d51869, url: "https://muse.ai/files/1409152682290327/29820441930942981/pno104t833gtpoezbize65qf/cena12-estroncio90.part-00"}
+          - {cena: cena12, blend: cena12-estroncio90, chunk: 1, start: 37, end: 72, sha256: 9b51dab78d786ea9c3a59f75f8c399c4713688ad3b7b8631a2127fc574d51869, url: "https://muse.ai/files/1409152682290327/29820441930942981/pno104t833gtpoezbize65qf/cena12-estroncio90.part-00"}
+          - {cena: cena13a, blend: cena13a-retirada-geiger, chunk: 0, start: 1, end: 36, sha256: 2280a2fb1f4f14c8e1fd9d8d6e6f8f6356121687a117b9e1410b31e5e1380a2d, url: "https://muse.ai/files/1409152682290327/1866757931220868/u7uo29jr7inzcn276h6ufpj9/cena13a-retirada-geiger.part-00 https://muse.ai/files/1409152682290327/1075989305520091/8nhwdhmca6et3ocgoa046xep/cena13a-retirada-geiger.part-01 https://muse.ai/files/1409152682290327/2694254027704681/sv5jgylevfbig1ieigg5rqf7/cena13a-retirada-geiger.part-02"}
+          - {cena: cena13a, blend: cena13a-retirada-geiger, chunk: 1, start: 37, end: 72, sha256: 2280a2fb1f4f14c8e1fd9d8d6e6f8f6356121687a117b9e1410b31e5e1380a2d, url: "https://muse.ai/files/1409152682290327/1866757931220868/u7uo29jr7inzcn276h6ufpj9/cena13a-retirada-geiger.part-00 https://muse.ai/files/1409152682290327/1075989305520091/8nhwdhmca6et3ocgoa046xep/cena13a-retirada-geiger.part-01 https://muse.ai/files/1409152682290327/2694254027704681/sv5jgylevfbig1ieigg5rqf7/cena13a-retirada-geiger.part-02"}
+          - {cena: cena13b, blend: cena13b-hospital, chunk: 0, start: 1, end: 36, sha256: 870a99cbd2a2c1e71dfa37cc06a0da6a836d8285ac7cafca32690d09c10eb345, url: "https://muse.ai/files/1409152682290327/1873718070548480/57iiiwppuaxf36nc08syagbu/cena13b-hospital.part-00"}
+          - {cena: cena13b, blend: cena13b-hospital, chunk: 1, start: 37, end: 72, sha256: 870a99cbd2a2c1e71dfa37cc06a0da6a836d8285ac7cafca32690d09c10eb345, url: "https://muse.ai/files/1409152682290327/1873718070548480/57iiiwppuaxf36nc08syagbu/cena13b-hospital.part-00"}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar Blender 4.2.9
+        run: |
+          set -e
+          for url in "https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz" "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"; do
+            if curl -fsSL --retry 3 -o blender.tar.xz "$url"; then break; fi
+          done
+          tar -xf blender.tar.xz
+          ./blender-4.2.9-linux-x64/blender --version
+      - name: Baixar cena v45 (so esta cena, texturas empacotadas)
+        run: |
+          set -e
+          : > ${{ matrix.blend }}.blend.zst
+          for u in ${{ matrix.url }}; do curl -fsSL --retry 3 "$u" >> ${{ matrix.blend }}.blend.zst; done
+          zstd -dc ${{ matrix.blend }}.blend.zst > ${{ matrix.blend }}.blend
+          echo "${{ matrix.sha256 }}  ${{ matrix.blend }}.blend" | sha256sum -c -
+          ls -lh ${{ matrix.blend }}.blend
+      - name: Renderizar trecho
+        run: |
+          set -e
+          echo "Cena ${{ matrix.cena }} frames ${{ matrix.start }}-${{ matrix.end }} de 72 (total 1008)"
+          ./blender-4.2.9-linux-x64/blender -b ${{ matrix.blend }}.blend --python aquecedor/render_cena.py -- ${{ matrix.start }} ${{ matrix.end }} ${{ matrix.cena }}
+          echo "Frames prontos: $(ls frames | wc -l) de 36"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.cena }}-${{ matrix.chunk }}
+          path: frames/*.png
+          retention-days: 7
+  montar:
+    if: ${{ !inputs.so_teste }}
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Montar MP4 com narracao
+        run: |
+          set -ex
+          echo "Frames baixados: $(ls frames | wc -l) de 1008"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q --retries 5 edge-tts
+          python3 aquecedor/montar.py
+          ls -lh aquecedor-nuclear-v45-480p.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate,codec_type,nb_frames -of default=noprint_wrappers=1 aquecedor-nuclear-v45-480p.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquecedor-nuclear-v45-480p
+          path: aquecedor-nuclear-v45-480p.mp4
+          retention-days: 30
+      - name: Publicar MP4 na Release aquecedor-v45
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -ex
+          if gh release view aquecedor-v45 >/dev/null 2>&1; then
+            gh release upload aquecedor-v45 aquecedor-nuclear-v45-480p.mp4 --clobber
+          else
+            gh release create aquecedor-v45 aquecedor-nuclear-v45-480p.mp4 --title "Aquecedor nuclear v45 480p" --notes "Render GitHub Actions: 14 cenas, 1008 frames, 480x854, 24fps, texturas empacotadas, narracao do roteiro aprovado, final cena13b."
+          fi
+
